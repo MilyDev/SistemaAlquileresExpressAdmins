@@ -6,6 +6,7 @@ export const logout = () => localStorage.removeItem(TOKEN_KEY)
 // Solo sirve para la interfaz: quien valida el token es el backend.
 export function getSession() {
   const token = localStorage.getItem(TOKEN_KEY)
+  const API_URL = import.meta.env.VITE_API_URL || ''
   if (!token) return null
   try {
     const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
@@ -21,7 +22,7 @@ export function getSession() {
 
 async function request(url, options) {
   try {
-    return await fetch(url, options)
+return await fetch(`${API_URL}${url}`, options)
   } catch {
     throw new Error('No se pudo conectar con el servidor')
   }
