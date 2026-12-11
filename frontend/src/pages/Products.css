@@ -86,13 +86,13 @@
   }
 
   .list-card li.product-row {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+       grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
-      "name name actions"
-      "desc desc actions"
-      "price stock actions";
-    gap: 4px 16px;
-    padding: 12px;
+      "name actions"
+      "desc actions"
+      "price price"
+      "stock stock";
+    gap: 4px 12px;
   }
 
   .product-name { grid-area: name; }

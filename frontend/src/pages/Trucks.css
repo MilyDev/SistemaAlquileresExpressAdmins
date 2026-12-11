@@ -214,3 +214,8 @@
   .calendar-number { font-size: 14px; line-height: 1.3; }
   .calendar-name { font-size: 11px; }
 }
+
+/* Espacio entre el título y el botón */
+.page:has(.calendar) header {
+  margin-bottom: 18px;
+}
