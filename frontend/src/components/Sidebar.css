@@ -1,0 +1,121 @@
+.layout {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #f5f6f5;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  padding: 32px clamp(16px, 4vw, 48px);
+}
+
+.soon {
+  color: #6b736e;
+  text-align: center;
+}
+
+.sidebar {
+  position: sticky;
+  top: 12px;
+  height: calc(100vh - 24px);
+  height: calc(100dvh - 24px);
+  width: 76px;
+  flex-shrink: 0;
+  margin: 12px 0 12px 12px;
+  padding: 18px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-y: auto;
+  border-radius: 10px;
+  background: linear-gradient(#1d4a35, #2e956a);
+}
+
+.sidebar-logo {
+  width: 44px;
+  height: 40px;
+  margin-bottom: 32px;
+  padding: 4px;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 10px;
+}
+
+.sidebar-item {
+  width: 100%;
+  min-height: 52px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+
+.sidebar-item svg {
+  width: 28px;
+  height: 28px;
+}
+
+.sidebar-item:hover,
+.sidebar-item.is-active {
+  background: rgba(88, 190, 145, 0.25);
+}
+
+.sidebar-logout {
+  margin-top: auto;
+}
+
+/* Celular: el menú pasa abajo */
+@media (max-width: 640px) {
+  .content {
+    padding: 20px 14px 96px;
+  }
+
+  .sidebar {
+    position: fixed;
+    z-index: 10;
+    top: auto;
+    bottom: 8px;
+    left: 8px;
+    right: 8px;
+    width: auto;
+    height: 60px;
+    margin: 0;
+    padding: 0;
+    flex-direction: row;
+    overflow: hidden;
+    background: linear-gradient(90deg, #1d4a35, #2e956a);
+  }
+
+  .sidebar-logo {
+    display: none;
+  }
+
+  .sidebar-item {
+    flex: 1;
+    height: 100%;
+  }
+
+  .sidebar-item svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .sidebar-logout {
+    margin-top: 0;
+  }
+}
+
+/* PC: menú más grande */
+
+
+/* Celular: menú más bajo */
+@media (max-width: 640px) {
+  .content { padding: 16px 12px 78px; }
+  .sidebar { height: 50px; }
+  .sidebar-item { min-height: 0; }
+  .sidebar-item svg { width: 21px; height: 21px; }
+}

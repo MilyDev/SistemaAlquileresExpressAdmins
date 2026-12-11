@@ -1,0 +1,300 @@
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  color: #17261e;
+}
+
+.page h1 {
+  margin: 0;
+  font-size: clamp(24px, 4vw, 32px);
+  font-weight: 600;
+}
+
+.page header p {
+  margin: 0 0 24px;
+  color: #6b736e;
+}
+
+.list-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.list-search,
+.modal input {
+  height: 46px;
+  padding: 0 16px;
+  border: 1px solid #d5dbd7;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 16px;
+}
+
+.list-search {
+  flex: 1 1 240px;
+  max-width: 420px;
+  min-width: 0;
+}
+
+.list-search:focus,
+.modal input:focus {
+  outline: 2px solid #23744f;
+  border-color: transparent;
+}
+
+.btn {
+  min-height: 46px;
+  padding: 0 20px;
+  border: 1px solid #d5dbd7;
+  border-radius: 10px;
+  background: #fff;
+  color: #17261e;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn-primary {
+  border-color: #23744f;
+  background: #23744f;
+  color: #fff;
+}
+
+.btn-danger {
+  border-color: #b3261e;
+  background: #b3261e;
+  color: #fff;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.list-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.list-tabs button {
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #6b736e;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.list-tabs button[aria-pressed="true"] {
+  background: #dcefe5;
+  color: #17533a;
+  font-weight: 600;
+}
+
+.list-card {
+  overflow: hidden;
+  border: 1px solid #e6e9e7;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.list-card ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list-card li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 68px;
+  padding: 10px 18px;
+}
+
+.list-card li + li {
+  border-top: 1px solid #eef0ef;
+}
+
+.list-card li:hover {
+  background: #f8faf9;
+}
+
+.list-avatar {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #dcefe5;
+  color: #17533a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.list-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.list-delete {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: #f3f5f4;
+  color: #4d5751;
+  cursor: pointer;
+}
+
+.list-delete:hover {
+  background: #fbe9e7;
+  color: #b3261e;
+}
+
+.list-badge {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #eef0ef;
+  color: #6b736e;
+  font-size: 12px;
+}
+
+.list-empty {
+  margin: 0;
+  padding: 48px 20px;
+  color: #6b736e;
+  text-align: center;
+}
+
+.modal {
+  width: min(440px, calc(100% - 32px));
+  padding: 28px;
+  border: 0;
+  border-radius: 18px;
+  color: #17261e;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+}
+
+.modal::backdrop {
+  background: rgba(12, 32, 22, 0.55);
+}
+
+.modal h2 {
+  margin: 0 0 18px;
+  font-size: 20px;
+}
+
+.modal label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+.modal input {
+  width: 100%;
+}
+
+.modal-error {
+  min-height: 20px;
+  margin: 6px 0 10px;
+  color: #b3261e;
+  font-size: 13px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.toast {
+  position: fixed;
+  z-index: 50;
+  top: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(420px, calc(100vw - 40px));
+  padding: 12px 18px;
+  border: 1px solid #a9dfbf;
+  border-radius: 12px;
+  background: #e8f7ee;
+  color: #14532d;
+  box-shadow: 0 8px 24px rgba(20, 83, 45, 0.15);
+  font-size: 14px;
+  animation: toast-in 0.25s ease-out;
+}
+
+.page header h1 {
+  font-family: 'Dancing Script', cursive;
+  font-size: 42px;
+  font-weight: 700;
+  color: #000000;
+}
+
+@media (max-width: 600px) {
+  .page header h1 {
+    font-size: 36px;
+  }
+}
+
+.toast svg {
+  flex-shrink: 0;
+  color: #22a05a;
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(-12px); }
+}
+
+@media (max-width: 640px) {
+  .list-search {
+    max-width: none;
+  }
+
+  .list-toolbar .btn {
+    flex: 1 1 100%;
+  }
+
+  }
+
+/* ---------- PC: más grande ---------- */
+
+
+/* ---------- Celular: más compacto ---------- */
+@media (max-width: 640px) {
+  .page h1 { font-size: 20px; }
+  .page header p { margin-bottom: 14px; font-size: 12px; }
+  .list-toolbar { gap: 8px; margin-bottom: 12px; }
+  /* la letra queda en 16px para que iPhone no haga zoom */
+  .list-search { height: 40px; padding: 0 12px; }
+  .list-toolbar .btn { min-height: 40px; font-size: 13px; }
+  .list-tabs { margin-bottom: 8px; }
+  .list-tabs button { padding: 5px 12px; font-size: 12px; }
+  .list-card li { gap: 10px; min-height: 54px; padding: 8px 12px; }
+  .list-avatar { width: 32px; height: 32px; font-size: 11px; }
+  .list-name { font-size: 13px; }
+  .list-delete { width: 34px; height: 34px; border-radius: 8px; }
+  .list-delete svg { width: 17px; height: 17px; }
+  .list-badge { font-size: 11px; }
+  .list-empty { padding: 32px 16px; font-size: 13px; }
+  .toast { font-size: 13px; }
+
+  .modal { padding: 20px; border-radius: 14px; }
+  .modal h2 { margin-bottom: 12px; font-size: 17px; }
+  .modal p, .modal label { font-size: 13px; }
+  .modal input { height: 42px; }
+  .modal .btn { min-height: 40px; font-size: 13px; }
+}

@@ -1,0 +1,114 @@
+.product-row,
+.list-card li.product-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr) 90px 90px 100px;
+  align-items: center;
+  gap: 16px;
+}
+
+.product-head {
+  padding: 12px 18px;
+  border-bottom: 1px solid #eef0ef;
+  color: #6b736e;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.product-name,
+.product-description {
+  overflow-wrap: anywhere;
+}
+
+.product-name {
+  font-weight: 500;
+}
+
+.product-description {
+  color: #59625d;
+  font-size: 14px;
+}
+
+.product-stock em {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fbe9e7;
+  color: #b3261e;
+  font-size: 0.8em;
+  font-style: normal;
+}
+
+.product-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.list-delete.product-edit:hover {
+  background: #dcefe5;
+  color: #17533a;
+}
+
+.modal label {
+  margin-top: 12px;
+}
+
+.modal textarea {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid #d5dbd7;
+  border-radius: 10px;
+  font-size: 16px;
+  resize: vertical;
+}
+
+.modal textarea:focus {
+  outline: 2px solid #23744f;
+  border-color: transparent;
+}
+
+.product-numbers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.product-numbers input {
+  min-width: 0;
+}
+
+/* PC */
+
+
+/* Celular y tablet: cada producto como tarjeta */
+@media (max-width: 900px) {
+  .product-head {
+    display: none;
+  }
+
+  .list-card li.product-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "name name actions"
+      "desc desc actions"
+      "price stock actions";
+    gap: 4px 16px;
+    padding: 12px;
+  }
+
+  .product-name { grid-area: name; }
+  .product-description { grid-area: desc; }
+  .product-price { grid-area: price; }
+  .product-stock { grid-area: stock; }
+  .product-actions { grid-area: actions; gap: 6px; }
+
+  .product-price::before,
+  .product-stock::before {
+    content: attr(data-label) ": ";
+    color: #6b736e;
+  }
+}
+
+@media (max-width: 640px) {
+  .product-name { font-size: 14px; }
+  .product-description, .product-price, .product-stock { font-size: 12px; }
+}
