@@ -109,7 +109,7 @@
   margin: 14px 0;
 }
 
-.rental-total strong { font-size: 20px; }
+.rental-total strong { font-size: 10px; }
 
 .rental-actions {
   display: flex;
@@ -202,3 +202,4 @@
   justify-content: space-between;
   gap: 8px;
 }
+

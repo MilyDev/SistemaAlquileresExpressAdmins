@@ -187,7 +187,7 @@ function Rentals() {
     }
     if (form.products.some((p) => !p.productId)) return "Elegí un producto en cada fila";
     if (form.products.some((p) => !Number.isInteger(Number(p.quantity)) || Number(p.quantity) < 1 ||
-        Number(p.quantity) > LIMITS.quantity)) {
+      Number(p.quantity) > LIMITS.quantity)) {
       return `Cada cantidad debe ser un número entero entre 1 y ${LIMITS.quantity}`;
     }
     return "";
@@ -331,10 +331,22 @@ function Rentals() {
                 </ul>
 
                 <div className="rental-costs">
-                  <p><span>Productos</span>{" "}<strong>{money(rental.products.reduce(
+                  <p><span>Productos</span>{" "}{money(rental.products.reduce(
                     (sum, p) => sum + p.quantity * p.unitPrice, 0
-                  ))}</strong></p>
-                  <p><span>Transporte</span>{" "}<strong>{money(rental.transportCost ?? 0)}</strong></p>
+                  ))}</p>
+                  <p><span>Transporte</span>{" "}{money(rental.transportCost ?? 0)}</p>
+                   <p className="rental-costs">
+                    <span>Total del alquiler</span> {" "}
+                    <strong>
+                      {money(
+                        rental.total ?? (
+                          rental.products.reduce(
+                            (sum, p) => sum + Number(p.quantity) * Number(p.unitPrice), 0
+                          ) + Number(rental.transportCost ?? 0)
+                        )
+                      )}
+                    </strong>
+                  </p>
                 </div>
 
 
