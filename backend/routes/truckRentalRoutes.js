@@ -114,10 +114,15 @@ DEVOLUCIÓN: ${returnDate}
 La reserva del camioncito ha sido registrada correctamente en SisAlquileres.
       `;
 
-      await sendNotification(
+      sendNotification(
         "Nueva reserva del camioncito - SisAlquileres",
         message
-      );
+      ).catch((emailError) => {
+        console.error(
+          "Error al enviar notificación por correo:",
+          emailError.message
+        );
+      });
     } catch (emailError) {
       console.error(
         "Error al enviar notificación por correo:",

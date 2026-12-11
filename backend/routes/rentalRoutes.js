@@ -221,10 +221,15 @@ Transporte: $${Number(savedRental.transportCost).toFixed(2)}
 TOTAL: $${Number(savedRental.total).toFixed(2)}
       `;
 
-      await sendNotification(
+      sendNotification(
         "Nuevo alquiler registrado - SisAlquileres",
         message
-      );
+      ).catch((emailError) => {
+        console.error(
+          "Error al enviar notificación por correo:",
+          emailError.message
+        );
+      });
     } catch (emailError) {
       console.error(
         "Error al enviar notificación por correo:",
