@@ -5,6 +5,7 @@ const router = express.Router();
 
 const TruckRental = require("../models/TruckRental");
 const Holder = require("../models/Holder");
+const sendNotification = require("../config/mailer");
 
 // Consultar todas las reservas del camioncito
 router.get("/", async (req, res) => {
@@ -86,6 +87,43 @@ router.post("/", async (req, res) => {
     });
 
     const savedRental = await newRental.save();
+
+    // Enviar notificación por correo
+    try {
+      const deliveryDate = new Date(
+        savedRental.startDateTime
+      ).toLocaleString("es-SV", {
+        timeZone: "America/El_Salvador",
+      });
+
+      const returnDate = new Date(
+        savedRental.endDateTime
+      ).toLocaleString("es-SV", {
+        timeZone: "America/El_Salvador",
+      });
+
+      const message = `
+Se ha registrado una nueva reserva del camioncito.
+
+TITULAR: ${savedRental.holderName}
+CLIENTE: ${savedRental.customerName}
+
+ENTREGA: ${deliveryDate}
+DEVOLUCIÓN: ${returnDate}
+
+La reserva del camioncito ha sido registrada correctamente en SisAlquileres.
+      `;
+
+      await sendNotification(
+        "Nueva reserva del camioncito - SisAlquileres",
+        message
+      );
+    } catch (emailError) {
+      console.error(
+        "Error al enviar notificación por correo:",
+        emailError.message
+      );
+    }
 
     res.status(201).json({
       message: "Reserva del camioncito registrada correctamente",

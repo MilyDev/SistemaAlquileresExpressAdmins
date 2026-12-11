@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { api, normalize } from "../services/api";
 import { LIMITS, cleanPhone, personNameError } from "../services/validation";
@@ -13,6 +14,7 @@ const EMPTY_ITEM = { productId: "", quantity: "1" };
 const EMPTY = {
   holderId: "", customerName: "", phone: "", address: "",
   startDateTime: "", endDateTime: "", status: "Confirmado",
+  transportCost: "0",
   products: [EMPTY_ITEM],
 };
 
@@ -22,7 +24,6 @@ const round = (value) => Math.round((value + Number.EPSILON) * 100) / 100;
 const formatDate = (value) =>
   new Date(value).toLocaleString("es-SV", { dateStyle: "medium", timeStyle: "short" });
 
-// Fecha del backend → valor que entiende <input type="datetime-local">
 const toInput = (value) => {
   const date = new Date(value);
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
@@ -36,6 +37,7 @@ const toForm = (rental) => ({
   startDateTime: toInput(rental.startDateTime),
   endDateTime: toInput(rental.endDateTime),
   status: rental.status,
+  transportCost: String(rental.transportCost ?? 0),
   products: rental.products.map((p) => ({ productId: p.productId, quantity: String(p.quantity) })),
 });
 
@@ -47,6 +49,7 @@ const toBody = (form) => ({
   startDateTime: new Date(form.startDateTime).toISOString(),
   endDateTime: new Date(form.endDateTime).toISOString(),
   status: form.status,
+  transportCost: Number(form.transportCost || 0),
   products: form.products.map((p) => ({ productId: p.productId, quantity: Number(p.quantity) })),
 });
 
@@ -58,7 +61,7 @@ function Rentals() {
   const [search, setSearch] = useState("");
   const [holderFilter, setHolderFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
-  const [modal, setModal] = useState(null); // { type: "form" | "deliver" | "delete", rental }
+  const [modal, setModal] = useState(null);
   const [form, setForm] = useState(EMPTY);
   const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -90,14 +93,17 @@ function Rentals() {
   const activeProducts = products.filter((p) => p.active);
   const findProduct = (id) => activeProducts.find((p) => p._id === id);
 
-  // El backend calcula el total con el precio ACTUAL de cada producto
+  // Calcular subtotal de productos
   const estimate = (items) =>
     round(items.reduce(
       (sum, item) => sum + (findProduct(item.productId)?.price ?? 0) * (Number(item.quantity) || 0),
       0
     ));
 
-  // Filtro de titulares: incluye inactivos que todavía tienen alquileres
+  // Calcular total incluyendo transporte
+  const estimateTotal = (items, transportCost) =>
+    round(estimate(items) + (Number(transportCost) || 0));
+
   const holderOptions = new Map(holders.filter((h) => h.active).map((h) => [h._id, h.name]));
   rentals.forEach((r) => {
     if (!holderOptions.has(r.holderId)) holderOptions.set(r.holderId, r.holderName);
@@ -116,7 +122,6 @@ function Rentals() {
     let warning = "";
     if (rental) {
       values = toForm(rental);
-      // Titular o productos que ya no están activos deben cambiarse
       if (!activeHolders.some((h) => h._id === values.holderId)) {
         values.holderId = "";
         warning = "El titular de este alquiler está inactivo. Elegí otro.";
@@ -160,6 +165,12 @@ function Rentals() {
     if (address.length > LIMITS.address) {
       return `La dirección no puede pasar de ${LIMITS.address} caracteres`;
     }
+
+    const transport = Number(form.transportCost || 0);
+    if (!Number.isFinite(transport) || transport < 0) {
+      return "El costo de transporte debe ser un número válido mayor o igual a cero";
+    }
+
     const complete = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
     if (!complete.test(form.startDateTime) || !complete.test(form.endDateTime)) {
       return "Elegí fecha y hora de entrega y de retiro";
@@ -182,7 +193,6 @@ function Rentals() {
     return "";
   };
 
-  // Envía la petición; si sale bien cierra la ventana y recarga
   const send = async (url, options) => {
     setSaving(true);
     setFormError("");
@@ -220,7 +230,11 @@ function Rentals() {
   const handleDeliver = () =>
     send(`${API}/${modal.rental._id}`, {
       method: "PUT",
-      body: JSON.stringify(toBody({ ...toForm(modal.rental), phone: modal.rental.phone, status: "Entregado" })),
+      body: JSON.stringify(toBody({
+        ...toForm(modal.rental),
+        phone: modal.rental.phone,
+        status: "Entregado",
+      })),
     });
 
   const handleDelete = () => send(`${API}/${modal.rental._id}`, { method: "DELETE" });
@@ -228,7 +242,7 @@ function Rentals() {
   const priceChange = (rental) => {
     const items = rental.products;
     if (!items.every((p) => findProduct(p.productId))) return null;
-    const next = estimate(items);
+    const next = estimateTotal(items, rental.transportCost);
     return next !== rental.total ? next : null;
   };
 
@@ -316,7 +330,13 @@ function Rentals() {
                   ))}
                 </ul>
 
-                <p className="rental-total"><span>Total</span><strong>{money(rental.total)}</strong></p>
+                <div className="rental-costs">
+                  <p><span>Productos</span>{" "}<strong>{money(rental.products.reduce(
+                    (sum, p) => sum + p.quantity * p.unitPrice, 0
+                  ))}</strong></p>
+                  <p><span>Transporte</span>{" "}<strong>{money(rental.transportCost ?? 0)}</strong></p>
+                </div>
+
 
                 <div className="rental-actions">
                   {rental.status === "Confirmado" && (
@@ -368,6 +388,17 @@ function Rentals() {
               <DateTimeField label="Retiro" value={form.endDateTime}
                 minDate={form.startDateTime.split("T")[0]}
                 onChange={(value) => setField("endDateTime", value)} />
+              <label>Costo de transporte ($)
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  inputMode="decimal"
+                  placeholder="0.00"
+                  value={form.transportCost}
+                  onChange={(e) => setField("transportCost", e.target.value)}
+                />
+              </label>
               {modal.rental && (
                 <label>Estado
                   <select value={form.status} onChange={(e) => setField("status", e.target.value)}>
@@ -407,7 +438,16 @@ function Rentals() {
               + Agregar producto
             </button>
 
-            <p className="rental-total"><span>Total estimado</span><strong>{money(estimate(form.products))}</strong></p>
+            <div className="rental-costs rental-estimate">
+              <p><span>Subtotal de productos </span><strong>{money(estimate(form.products))}</strong></p>
+              <p><span>Transporte</span><strong>{money(Number(form.transportCost) || 0)}</strong></p>
+            </div>
+
+            <p className="rental-total">
+              <span>Total estimado</span>
+              <strong>{money(estimateTotal(form.products, form.transportCost))}</strong>
+            </p>
+
             {modal.rental && (
               <p className="rental-hint">
                 Total guardado: {money(modal.rental.total)}. Al guardar se usan los precios actuales.

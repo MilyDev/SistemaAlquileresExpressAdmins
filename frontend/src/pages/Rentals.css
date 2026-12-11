@@ -196,3 +196,9 @@
   .rental-item { grid-template-columns: minmax(0, 1fr) 64px auto; gap: 6px; }
   .rental-item input { padding: 0 8px; }
 }
+
+.rental-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}

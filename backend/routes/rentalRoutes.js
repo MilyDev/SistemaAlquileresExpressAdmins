@@ -6,6 +6,7 @@ const router = express.Router();
 const Rental = require("../models/Rental");
 const Product = require("../models/Product");
 const Holder = require("../models/Holder");
+const sendNotification = require("../config/mailer");
 
 // Consultar todos los alquileres
 router.get("/", async (req, res) => {
@@ -32,6 +33,7 @@ router.post("/", async (req, res) => {
       products,
       startDateTime,
       endDateTime,
+      transportCost = 0,
     } = req.body;
 
     // Validar campos obligatorios
@@ -47,6 +49,15 @@ router.post("/", async (req, res) => {
     ) {
       return res.status(400).json({
         message: "Todos los campos son obligatorios",
+      });
+    }
+
+    // Validar costo de transporte
+    const transport = Number(transportCost);
+
+    if (!Number.isFinite(transport) || transport < 0) {
+      return res.status(400).json({
+        message: "El costo de transporte no es válido",
       });
     }
 
@@ -166,10 +177,60 @@ router.post("/", async (req, res) => {
       startDateTime: start,
       endDateTime: end,
       status: "Confirmado",
-      total: Math.round((total + Number.EPSILON) * 100) / 100,
+      transportCost: transport,
+      total: Math.round((total + transport + Number.EPSILON) * 100) / 100,
     });
 
     const savedRental = await newRental.save();
+
+    // Enviar notificación por correo
+    try {
+      const productsMessage = savedRental.products
+        .map(
+          (item) =>
+            `- ${item.productName}: ${item.quantity} unidad(es) x $${Number(item.unitPrice).toFixed(2)}`
+        )
+        .join("\n");
+
+      const deliveryDate = new Date(savedRental.startDateTime).toLocaleString(
+        "es-SV",
+        { timeZone: "America/El_Salvador" }
+      );
+
+      const returnDate = new Date(savedRental.endDateTime).toLocaleString(
+        "es-SV",
+        { timeZone: "America/El_Salvador" }
+      );
+
+      const message = `
+Se ha registrado un nuevo alquiler de productos.
+
+TITULAR: ${savedRental.holderName}
+CLIENTE: ${savedRental.customerName}
+TELÉFONO: ${savedRental.phone}
+DIRECCIÓN: ${savedRental.address}
+
+PRODUCTOS:
+${productsMessage}
+
+ENTREGA: ${deliveryDate}
+RETIRO: ${returnDate}
+
+Subtotal de productos: $${Number(total).toFixed(2)}
+Transporte: $${Number(savedRental.transportCost).toFixed(2)}
+TOTAL: $${Number(savedRental.total).toFixed(2)}
+      `;
+
+      await sendNotification(
+        "Nuevo alquiler registrado - SisAlquileres",
+        message
+      );
+    } catch (emailError) {
+      console.error(
+        "Error al enviar notificación por correo:",
+        emailError.message
+      );
+    }
 
     res.status(201).json({
       message: "Alquiler registrado correctamente",
@@ -195,6 +256,7 @@ router.put("/:id", async (req, res) => {
       startDateTime,
       endDateTime,
       status,
+      transportCost,
     } = req.body;
 
     if (!mongoose.isValidObjectId(req.params.id)) {
@@ -208,6 +270,18 @@ router.put("/:id", async (req, res) => {
     if (!rental) {
       return res.status(404).json({
         message: "Alquiler no encontrado",
+      });
+    }
+
+    // Validar costo de transporte
+    const transport =
+      transportCost === undefined
+        ? Number(rental.transportCost || 0)
+        : Number(transportCost);
+
+    if (!Number.isFinite(transport) || transport < 0) {
+      return res.status(400).json({
+        message: "El costo de transporte no es válido",
       });
     }
 
@@ -346,7 +420,8 @@ router.put("/:id", async (req, res) => {
     rental.startDateTime = start;
     rental.endDateTime = end;
     rental.status = status;
-    rental.total = Math.round((total + Number.EPSILON) * 100) / 100;
+    rental.transportCost = transport;
+    rental.total = Math.round((total + transport + Number.EPSILON) * 100) / 100;
 
     const updatedRental = await rental.save();
 
